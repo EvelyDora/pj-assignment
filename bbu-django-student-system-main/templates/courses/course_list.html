@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Courses — BBU{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h2><i class="fas fa-book-open"></i> Course Catalog</h2>
+    <p class="page-subtitle">ព័ត៌មានមុខវិជ្ជា · View and manage all courses</p>
+  </div>
+  {% if user.is_staff %}
+  <a href="{% url 'courses:course_create' %}" class="btn btn-primary">
+    <i class="fas fa-plus me-1"></i>Add Course
+  </a>
+  {% endif %}
+</div>
+
+<!-- Search & Filter -->
+<div class="card border-0 mb-3">
+  <div class="card-body py-3">
+    <form method="get">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <div class="search-bar">
+            <span class="search-icon"><i class="fas fa-search"></i></span>
+            <input type="text" name="search" class="form-control"
+                   placeholder="Search by code or title…" value="{{ request.GET.search }}">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select name="status" class="form-select">
+            <option value="">All Status</option>
+            <option value="ACTIVE" {% if request.GET.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+            <option value="INACTIVE" {% if request.GET.status == 'INACTIVE' %}selected{% endif %}>Inactive</option>
+            <option value="ARCHIVED" {% if request.GET.status == 'ARCHIVED' %}selected{% endif %}>Archived</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select name="level" class="form-select">
+            <option value="">All Levels</option>
+            <option value="100" {% if request.GET.level == '100' %}selected{% endif %}>Beginner</option>
+            <option value="200" {% if request.GET.level == '200' %}selected{% endif %}>Intermediate</option>
+            <option value="300" {% if request.GET.level == '300' %}selected{% endif %}>Advanced</option>
+            <option value="400" {% if request.GET.level == '400' %}selected{% endif %}>Expert</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <div class="d-flex gap-1">
+            <button class="btn btn-primary flex-grow-1" type="submit"><i class="fas fa-search"></i></button>
+            {% if request.GET.search or request.GET.status or request.GET.level %}
+              <a href="{% url 'courses:course_list' %}" class="btn btn-secondary"><i class="fas fa-times"></i></a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Courses Grid / Table -->
+{% if courses %}
+  <div class="card border-0">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Title</th>
+              <th>Instructor</th>
+              <th class="text-center">Credits</th>
+              <th class="text-center">Level</th>
+              <th class="text-center">Status</th>
+              <th class="text-center">Capacity</th>
+              <th class="text-end pe-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for course in courses %}
+            <tr>
+              <td>
+                <a href="{% url 'courses:course_detail' course.pk %}" class="fw-700 text-decoration-none" style="color:#1e40af;">
+                  {{ course.code }}
+                </a>
+              </td>
+              <td>
+                <div class="fw-600" style="font-size:.875rem;">{{ course.title }}</div>
+                <div class="text-muted" style="font-size:.75rem;">{{ course.start_date }} – {{ course.end_date }}</div>
+              </td>
+              <td class="text-muted" style="font-size:.875rem;">
+                {{ course.instructor.get_full_name|default:course.instructor.username|default:"TBA" }}
+              </td>
+              <td class="text-center">
+                <span class="badge bg-secondary">{{ course.credits }} cr</span>
+              </td>
+              <td class="text-center">
+                {% if course.level == '100' %}<span class="badge" style="background:#0369a1;">Beginner</span>
+                {% elif course.level == '200' %}<span class="badge" style="background:#1e40af;">Intermediate</span>
+                {% elif course.level == '300' %}<span class="badge" style="background:#5b21b6;">Advanced</span>
+                {% else %}<span class="badge" style="background:#991b1b;">Expert</span>{% endif %}
+              </td>
+              <td class="text-center">
+                {% if course.status == 'ACTIVE' %}<span class="badge bg-success">Active</span>
+                {% elif course.status == 'INACTIVE' %}<span class="badge bg-warning text-dark">Inactive</span>
+                {% else %}<span class="badge bg-secondary">Archived</span>{% endif %}
+              </td>
+              <td class="text-center">
+                <span class="badge" style="background:#374151;">{{ course.capacity }}</span>
+              </td>
+              <td class="text-end pe-3">
+                <div class="d-flex gap-1 justify-content-end">
+                  <a href="{% url 'courses:course_detail' course.pk %}" class="btn btn-info btn-sm"
+                     data-bs-toggle="tooltip" title="View"><i class="fas fa-eye"></i></a>
+                  {% if user.is_staff %}
+                  <a href="{% url 'courses:course_update' course.pk %}" class="btn btn-warning btn-sm"
+                     data-bs-toggle="tooltip" title="Edit"><i class="fas fa-edit"></i></a>
+                  <a href="{% url 'courses:course_delete' course.pk %}" class="btn btn-danger btn-sm"
+                     data-bs-toggle="tooltip" title="Delete"
+                     data-confirm="Delete course {{ course.code }}?"><i class="fas fa-trash"></i></a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if is_paginated %}
+      <div class="px-4 py-3 border-top d-flex justify-content-end">
+        <nav>
+          <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}"><i class="fas fa-angle-left"></i></a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}"><i class="fas fa-angle-right"></i></a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  <div class="card border-0">
+    <div class="empty-state">
+      <div class="empty-icon">📖</div>
+      <h5>No courses found</h5>
+      <p class="text-muted mb-3">
+        {% if request.GET.search %}No courses match "{{ request.GET.search }}"{% else %}No courses added yet{% endif %}
+      </p>
+      {% if user.is_staff %}
+        <a href="{% url 'courses:course_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Add First Course</a>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

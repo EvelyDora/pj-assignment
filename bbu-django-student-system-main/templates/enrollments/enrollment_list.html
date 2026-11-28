@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Enrollments — BBU{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h2><i class="fas fa-clipboard-list"></i> Enrollments</h2>
+    <p class="page-subtitle">ការចុះឈ្មោះចូលរៀន · Manage student course enrollments</p>
+  </div>
+  {% if user.is_staff %}
+  <a href="{% url 'enrollments:enrollment_create' %}" class="btn btn-primary">
+    <i class="fas fa-plus me-1"></i>New Enrollment
+  </a>
+  {% endif %}
+</div>
+
+<!-- Filter -->
+<div class="card border-0 mb-3">
+  <div class="card-body py-3">
+    <form method="get">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <div class="search-bar">
+            <span class="search-icon"><i class="fas fa-search"></i></span>
+            {{ form.student }}
+          </div>
+        </div>
+        <div class="col-md-3">{{ form.course }}</div>
+        <div class="col-md-2">{{ form.status }}</div>
+        <div class="col-md-3">
+          <div class="d-flex gap-1">
+            <button class="btn btn-primary flex-grow-1" type="submit"><i class="fas fa-filter me-1"></i>Filter</button>
+            <a href="{% url 'enrollments:enrollment_list' %}" class="btn btn-secondary"><i class="fas fa-times"></i></a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+{% if enrollments %}
+<div class="card border-0">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Course</th>
+            <th class="text-center">Score</th>
+            <th class="text-center">Grade</th>
+            <th class="text-center">Attendance</th>
+            <th class="text-center">Status</th>
+            <th class="text-muted" style="font-size:.75rem;">Date</th>
+            <th class="text-end pe-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for enrollment in enrollments %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar avatar-sm avatar-primary" style="font-size:.6rem;">
+                  {{ enrollment.student.student_id|slice:":2" }}
+                </div>
+                <div>
+                  <a href="{% url 'students:student_detail' enrollment.student.pk %}"
+                     class="fw-700 text-decoration-none d-block" style="color:#1e40af; font-size:.85rem;">
+                    {{ enrollment.student.student_id }}
+                  </a>
+                  <span class="text-muted" style="font-size:.75rem; font-family:'Noto Serif Khmer',serif;">
+                    {{ enrollment.student.get_primary_name }}
+                  </span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <a href="{% url 'courses:course_detail' enrollment.course.pk %}"
+                 class="fw-700 text-decoration-none" style="color:#1e40af; font-size:.85rem;">
+                {{ enrollment.course.code }}
+              </a>
+              <div class="text-muted" style="font-size:.75rem;">{{ enrollment.course.title }}</div>
+            </td>
+            <td class="text-center fw-700">{{ enrollment.score|default:"—" }}</td>
+            <td class="text-center">
+              {% if enrollment.grade %}
+                <span class="grade-badge grade-{{ enrollment.grade }}">{{ enrollment.grade }}</span>
+              {% else %}<span class="grade-badge grade-NA">—</span>{% endif %}
+            </td>
+            <td class="text-center" style="font-size:.8rem;">
+              {% if enrollment.attendance_percentage %}{{ enrollment.attendance_percentage }}%{% else %}—{% endif %}
+            </td>
+            <td class="text-center">
+              {% if enrollment.status == 'ENROLLED' %}<span class="badge" style="background:#1e40af;">Enrolled</span>
+              {% elif enrollment.status == 'COMPLETED' %}<span class="badge bg-success">Completed</span>
+              {% elif enrollment.status == 'DROPPED' %}<span class="badge bg-danger">Dropped</span>
+              {% else %}<span class="badge bg-warning text-dark">Suspended</span>{% endif %}
+            </td>
+            <td class="text-muted" style="font-size:.75rem;">{{ enrollment.enrollment_date|date:"M d, Y" }}</td>
+            <td class="text-end pe-3">
+              <div class="d-flex gap-1 justify-content-end">
+                <a href="{% url 'enrollments:enrollment_detail' enrollment.pk %}" class="btn btn-info btn-sm"
+                   data-bs-toggle="tooltip" title="View"><i class="fas fa-eye"></i></a>
+                {% if user.is_staff %}
+                <a href="{% url 'enrollments:add_grade' enrollment.pk %}" class="btn btn-success btn-sm"
+                   data-bs-toggle="tooltip" title="Add Grade"><i class="fas fa-star"></i></a>
+                <a href="{% url 'enrollments:enrollment_delete' enrollment.pk %}" class="btn btn-danger btn-sm"
+                   data-bs-toggle="tooltip" title="Delete"
+                   data-confirm="Delete this enrollment?"><i class="fas fa-trash"></i></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card border-0">
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h5>No enrollments found</h5>
+    <p class="text-muted mb-3">No enrollments match the current filter criteria.</p>
+    {% if user.is_staff %}
+      <a href="{% url 'enrollments:enrollment_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Create First Enrollment
+      </a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

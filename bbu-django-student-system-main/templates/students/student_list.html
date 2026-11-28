@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}Students — BBU{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div>
+    <h2><i class="fas fa-users"></i> Student Directory</h2>
+    <p class="page-subtitle">គ្រប់គ្រងព័ត៌មាននិស្សិត · Manage registered students</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if user.is_staff %}
+    <a href="{% url 'students:register' %}" class="btn btn-primary">
+      <i class="fas fa-user-plus me-1"></i> Add Student
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Search -->
+<div class="card border-0 mb-3">
+  <div class="card-body py-3">
+    <form method="get">
+      <div class="row g-2 align-items-center">
+        <div class="col">
+          <div class="search-bar">
+            <span class="search-icon"><i class="fas fa-search"></i></span>
+            <input type="text" name="q" class="form-control"
+                   placeholder="Search by Student ID, Khmer Name, Latin Name or Email…"
+                   value="{{ search_query }}">
+          </div>
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary px-4" type="submit">
+            <i class="fas fa-search me-1"></i>Search
+          </button>
+          {% if search_query %}
+            <a href="{% url 'students:student_list' %}" class="btn btn-secondary ms-1">
+              <i class="fas fa-times"></i> Clear
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card border-0">
+  <div class="card-body p-0">
+    {% if students %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th style="width:50px;" class="text-center">#</th>
+              <th style="width:60px;" class="text-center">Photo</th>
+              <th>Student ID</th>
+              <th>Khmer Name</th>
+              <th>English Name</th>
+              <th>Email</th>
+              <th>City</th>
+              <th class="text-center">GPA</th>
+              <th class="text-center">Status</th>
+              <th class="text-end pe-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in students %}
+            <tr>
+              <td class="text-center fw-600 text-muted" style="font-size:.8rem;">
+                {% if page_obj %}{{ page_obj.start_index|add:forloop.counter0 }}{% else %}{{ forloop.counter }}{% endif %}
+              </td>
+              <td class="text-center py-2">
+                <a href="{% url 'students:student_detail' student.pk %}">
+                  {% if student.profile_picture %}
+                    <img src="{{ student.profile_picture.url }}" alt="{{ student.get_primary_name }}"
+                         class="avatar" style="width:40px;height:40px;">
+                  {% else %}
+                    <div class="avatar avatar-primary" style="width:40px;height:40px;font-size:.85rem;">
+                      {% if student.khmer_name %}{{ student.khmer_name|slice:":1" }}
+                      {% elif student.user.first_name %}{{ student.user.first_name|slice:":1"|upper }}
+                      {% else %}?{% endif %}
+                    </div>
+                  {% endif %}
+                </a>
+              </td>
+              <td>
+                <a href="{% url 'students:student_detail' student.pk %}" class="fw-700 text-decoration-none" style="color:#1e40af;">
+                  {{ student.student_id }}
+                </a>
+              </td>
+              <td>
+                <span class="fw-600" style="font-family:'Noto Serif Khmer',serif;">
+                  {{ student.khmer_name|default:"—" }}
+                </span>
+              </td>
+              <td class="text-muted">{{ student.user.get_full_name|default:"—" }}</td>
+              <td class="text-muted" style="font-size:.8rem;">{{ student.user.email|default:"—" }}</td>
+              <td class="text-muted">{{ student.city }}</td>
+              <td class="text-center">
+                {% if student.gpa >= 3.5 %}
+                  <span class="badge bg-success">{{ student.gpa }}</span>
+                {% elif student.gpa >= 2.0 %}
+                  <span class="badge" style="background:#1e40af;">{{ student.gpa }}</span>
+                {% else %}
+                  <span class="badge bg-danger">{{ student.gpa }}</span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                {% if student.is_active %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-danger">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-end pe-3">
+                <div class="d-flex gap-1 justify-content-end">
+                  <a href="{% url 'students:student_detail' student.pk %}" class="btn btn-info btn-sm" data-bs-toggle="tooltip" title="View">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                  {% if user.is_staff %}
+                  <a href="{% url 'students:student_update' student.pk %}" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" title="Edit">
+                    <i class="fas fa-edit"></i>
+                  </a>
+                  <a href="{% url 'students:student_delete' student.pk %}" class="btn btn-danger btn-sm"
+                     data-bs-toggle="tooltip" title="Delete"
+                     data-confirm="Are you sure you want to delete {{ student.student_id }}?">
+                    <i class="fas fa-trash"></i>
+                  </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {% if page_obj and page_obj.has_other_pages %}
+      <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="text-muted" style="font-size:.8rem;">
+          Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} students
+        </span>
+        <nav>
+          <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item"><a class="page-link" href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}"><i class="fas fa-angle-double-left"></i></a></li>
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}"><i class="fas fa-angle-left"></i></a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}"><i class="fas fa-angle-right"></i></a></li>
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}"><i class="fas fa-angle-double-right"></i></a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+      {% endif %}
+
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">👨‍🎓</div>
+        <h5>No students found</h5>
+        <p class="text-muted mb-3">
+          {% if search_query %}No results for "<strong>{{ search_query }}</strong>"{% else %}No students registered yet{% endif %}
+        </p>
+        {% if user.is_staff %}
+          <a href="{% url 'students:register' %}" class="btn btn-primary"><i class="fas fa-user-plus me-1"></i>Add First Student</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

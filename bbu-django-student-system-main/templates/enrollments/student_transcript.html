@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}Transcript — {{ student.get_primary_name }} — BBU{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'students:student_detail' student.pk %}">{{ student.student_id }}</a></li>
+    <li class="breadcrumb-item active">Transcript</li>
+  </ol>
+</nav>
+
+<!-- Header Card -->
+<div class="card border-0 mb-4" style="background:linear-gradient(135deg,#1e3a8a,#1e40af,#2563eb); border-radius:1rem; color:#fff;">
+  <div class="card-body p-4">
+    <div class="row align-items-center">
+      <div class="col-auto">
+        {% if student.profile_picture %}
+          <img src="{{ student.profile_picture.url }}" class="avatar" style="width:80px;height:80px;" alt="{{ student.get_primary_name }}">
+        {% else %}
+          <div class="avatar avatar-primary" style="width:80px;height:80px;font-size:2rem;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.4);">
+            {% if student.khmer_name %}{{ student.khmer_name|slice:":1" }}{% else %}{{ student.user.first_name|slice:":1"|upper }}{% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <div class="col">
+        <div style="font-size:.75rem; opacity:.7; text-transform:uppercase; letter-spacing:.5px;">Academic Transcript</div>
+        <h3 class="fw-800 mb-1" style="font-family:'Noto Serif Khmer',serif;">{{ student.get_primary_name }}</h3>
+        {% if student.khmer_name and student.user.get_full_name %}
+          <div style="opacity:.8; font-size:.9rem;">{{ student.user.get_full_name }}</div>
+        {% endif %}
+        <div style="opacity:.7; font-size:.85rem; margin-top:.4rem;">
+          <i class="fas fa-id-badge me-1"></i>{{ student.student_id }}
+          <span class="mx-2">|</span>
+          <i class="fas fa-envelope me-1"></i>{{ student.user.email }}
+        </div>
+      </div>
+      <div class="col-auto text-end d-none d-md-block">
+        <div style="font-size:.75rem; opacity:.7;">Current GPA</div>
+        <div class="fw-800" style="font-size:3rem; line-height:1;">{{ student.gpa }}</div>
+        <div style="font-size:.75rem; opacity:.7;">/ 4.00</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <!-- Transcript Table -->
+    <div class="card border-0">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-scroll me-2 text-primary"></i>Course Records</span>
+        <span class="badge" style="background:#1e40af;">{{ enrollments.count }} courses</span>
+      </div>
+      <div class="card-body p-0">
+        {% if enrollments %}
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Course Code</th>
+                  <th>Title</th>
+                  <th class="text-center">Credits</th>
+                  <th class="text-center">Score</th>
+                  <th class="text-center">Grade</th>
+                  <th class="text-center">Attendance</th>
+                  <th class="text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for enrollment in enrollments %}
+                <tr>
+                  <td class="text-muted" style="font-size:.8rem;">{{ forloop.counter }}</td>
+                  <td>
+                    <a href="{% url 'courses:course_detail' enrollment.course.pk %}"
+                       class="fw-700 text-decoration-none" style="color:#1e40af;">
+                      {{ enrollment.course.code }}
+                    </a>
+                  </td>
+                  <td style="font-size:.85rem;">{{ enrollment.course.title }}</td>
+                  <td class="text-center">
+                    <span class="badge bg-secondary">{{ enrollment.course.credits }}</span>
+                  </td>
+                  <td class="text-center fw-700">{{ enrollment.score|default:"—" }}</td>
+                  <td class="text-center">
+                    {% if enrollment.grade %}
+                      <span class="grade-badge grade-{{ enrollment.grade }}">{{ enrollment.grade }}</span>
+                    {% else %}<span class="grade-badge grade-NA">—</span>{% endif %}
+                  </td>
+                  <td class="text-center" style="font-size:.8rem;">
+                    {{ enrollment.attendance_percentage|default:"—" }}{% if enrollment.attendance_percentage %}%{% endif %}
+                  </td>
+                  <td class="text-center">
+                    {% if enrollment.status == 'COMPLETED' %}<span class="badge bg-success">Done</span>
+                    {% elif enrollment.status == 'ENROLLED' %}<span class="badge" style="background:#1e40af;">Active</span>
+                    {% elif enrollment.status == 'DROPPED' %}<span class="badge bg-danger">Drop</span>
+                    {% else %}<span class="badge bg-warning text-dark">Susp.</span>{% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot style="background:#f8fafc;">
+                <tr>
+                  <td colspan="3" class="fw-700 ps-3">Total</td>
+                  <td class="text-center fw-700">{{ total_credits|default:"—" }}</td>
+                  <td colspan="2"></td>
+                  <td colspan="2" class="text-end pe-3">
+                    <span class="fw-700" style="color:#1e40af;">GPA: {{ student.gpa }}</span>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>No course records found.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Summary -->
+  <div class="col-lg-4">
+    <div class="card border-0 mb-3">
+      <div class="card-header"><i class="fas fa-chart-pie me-2 text-primary"></i>Summary</div>
+      <div class="card-body">
+        <div class="text-center mb-4">
+          <div class="gpa-ring {% if student.gpa >= 3.5 %}gpa-high{% elif student.gpa >= 2.5 %}gpa-mid{% elif student.gpa >= 1.0 %}gpa-low{% else %}gpa-fail{% endif %} mx-auto"
+               style="width:90px;height:90px;">
+            <div style="font-size:1.5rem;">{{ student.gpa }}</div>
+            <div style="font-size:.65rem; opacity:.7;">GPA</div>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Total Courses</span>
+          <span class="info-value fw-700">{{ enrollments.count }}</span>
+        </div>
+        {% if total_credits %}
+        <div class="info-row">
+          <span class="info-label">Total Credits</span>
+          <span class="info-value fw-700">{{ total_credits }}</span>
+        </div>
+        {% endif %}
+        <div class="info-row">
+          <span class="info-label">Completed</span>
+          <span class="info-value"><span class="badge bg-success">{{ enrollments|length }}</span></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Active</span>
+          <span class="info-value"><span class="badge" style="background:#1e40af;">—</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0">
+      <div class="card-header"><i class="fas fa-cogs me-2 text-primary"></i>Actions</div>
+      <div class="card-body d-grid gap-2">
+        <a href="{% url 'students:student_detail' student.pk %}" class="btn btn-primary">
+          <i class="fas fa-id-card me-1"></i> Student Profile
+        </a>
+        {% if user.is_staff %}
+          <a href="{% url 'enrollments:enrollment_create' %}" class="btn btn-success">
+            <i class="fas fa-plus me-1"></i> Enroll in Course
+          </a>
+        {% endif %}
+        <button onclick="window.print()" class="btn btn-secondary">
+          <i class="fas fa-print me-1"></i> Print Transcript
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

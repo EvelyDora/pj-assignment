@@ -1,0 +1,199 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ចូលប្រើប្រាស់ — BBU Student System</title>
+  <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    body.login-page-body {
+      min-height: 100vh;
+      background-color: #f4f7fb;
+      font-family: 'Inter', 'Kantumruy Pro', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .login-shell {
+      width: 100%;
+      max-width: 920px;
+      background: #fff;
+      border-radius: 1.1rem;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 20px 45px -15px rgba(12, 23, 51, 0.16);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+    }
+    .login-aside {
+      background: #0c1733;
+      color: #fff;
+      padding: 2.5rem 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-aside::after {
+      content: 'BBU';
+      position: absolute;
+      right: -1rem;
+      bottom: -1.8rem;
+      font-size: 7.5rem;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.04);
+      letter-spacing: -4px;
+      pointer-events: none;
+    }
+    .login-form-pane {
+      padding: 2.5rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .login-role-btn {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 0.55rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #334155;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+    }
+    .login-role-btn:hover {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: #0c1733;
+    }
+    @media (max-width: 767.98px) {
+      .login-shell { grid-template-columns: 1fr; }
+      .login-aside { padding: 1.75rem; }
+      .login-form-pane { padding: 1.75rem; }
+    }
+  </style>
+</head>
+<body class="login-page-body">
+
+  <div class="login-shell">
+    <!-- Left Dark Navy Panel (Matches Sidebar) -->
+    <div class="login-aside">
+      <div>
+        <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-3 text-decoration-none text-white mb-4">
+          <div class="sb-brand-icon">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <div>
+            <div class="fw-800" style="font-size:1.1rem; line-height:1.1;">BBU</div>
+            <div style="font-size:.72rem; color:rgba(255,255,255,.6);">Student System</div>
+          </div>
+        </a>
+
+        <h2 class="fw-800 mb-2" style="font-size:1.5rem; line-height:1.35;">ប្រព័ន្ធគ្រប់គ្រងនិស្សិត</h2>
+        <p class="mb-4" style="font-size:.82rem; color:rgba(255,255,255,.68); line-height:1.65;">
+          Build Bright University &middot; គ្រប់គ្រងទិន្នន័យនិស្សិត វគ្គសិក្សា និងការចុះឈ្មោះចូលរៀន។
+        </p>
+
+        <div class="d-flex flex-column gap-2" style="font-size:.8rem; color:rgba(255,255,255,.82);">
+          <div><i class="fas fa-check-circle me-2 text-warning"></i>គ្រប់គ្រងព័ត៌មាននិស្សិតមានសុវត្ថិភាព</div>
+          <div><i class="fas fa-check-circle me-2 text-warning"></i>តាមដានវគ្គសិក្សា និងការចុះឈ្មោះ</div>
+          <div><i class="fas fa-check-circle me-2 text-warning"></i>ព្រឹត្តិបត្រពិន្ទុ (Transcript) ស្វ័យប្រវត្តិ</div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3" style="border-top:1px solid rgba(255,255,255,.1); position:relative; z-index:2;">
+        <a href="{% url 'home' %}" class="text-decoration-none" style="font-size:.8rem; color:#f5c542; font-weight:600;">
+          <i class="fas fa-arrow-left me-1"></i> ត្រឡប់ទៅទំព័រដើម
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Clean White Form -->
+    <div class="login-form-pane">
+      <div class="mb-4">
+        <h3 class="fw-800 mb-1" style="font-size:1.35rem; color:#0f172a;">ចូលប្រើប្រាស់គណនី</h3>
+        <p class="text-muted mb-0" style="font-size:.82rem;">Sign in with your username and password</p>
+      </div>
+
+      {% if form.errors %}
+        <div class="alert alert-danger py-2 mb-3" style="font-size:.82rem;">
+          <i class="fas fa-exclamation-circle me-2"></i>
+          ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។ សូមព្យាយាមម្តងទៀត។
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="mb-3">
+          <label for="id_username" class="form-label" style="font-size:.82rem;">ឈ្មោះអ្នកប្រើ (Username)</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fas fa-user text-muted" style="font-size:.8rem;"></i></span>
+            <input type="text" name="username" id="id_username"
+                   class="form-control" placeholder="បញ្ចូលឈ្មោះអ្នកប្រើ..."
+                   autofocus autocomplete="username" required>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="id_password" class="form-label" style="font-size:.82rem;">ពាក្យសម្ងាត់ (Password)</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fas fa-lock text-muted" style="font-size:.8rem;"></i></span>
+            <input type="password" name="password" id="id_password"
+                   class="form-control" placeholder="បញ្ចូលពាក្យសម្ងាត់..."
+                   autocomplete="current-password" required>
+            <button class="btn btn-outline-secondary password-toggle" type="button" data-target="#id_password">
+              <i class="fas fa-eye" style="font-size:.8rem;"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn sb-btn-dark w-100 py-2 fw-700" style="font-size:.9rem;">
+          <i class="fas fa-sign-in-alt me-2 text-warning"></i>ចូលប្រើប្រាស់ (Login)
+        </button>
+      </form>
+
+      <div class="text-center mt-3" style="font-size:.8rem;">
+        <span class="text-muted">មិនទាន់មានគណនីមែនទេ?</span>
+        <a href="{% url 'students:register' %}" class="fw-700 ms-1 text-decoration-none" style="color:#0c1733;">បង្កើតគណនីនិស្សិត</a>
+      </div>
+
+      <!-- Quick Role Fill (Clean, without exposing raw passwords) -->
+      <div class="mt-4 pt-3 border-top">
+        <div class="text-muted mb-2" style="font-size:.74rem; font-weight:600;">
+          <i class="fas fa-bolt text-warning me-1"></i> បំពេញរហ័សសម្រាប់សាកល្បង (Quick Fill):
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="login-role-btn" onclick="fillLogin('admin', 'admin123456')">
+            <span class="sb-role-pill sb-pill-admin m-0">Admin</span>
+            <span>អ្នកគ្រប់គ្រង</span>
+          </button>
+          <button type="button" class="login-role-btn" onclick="fillLogin('teacher', 'teacher123456')">
+            <span class="sb-role-pill sb-pill-teacher m-0">Teacher</span>
+            <span>សាស្ត្រាចារ្យ</span>
+          </button>
+          <button type="button" class="login-role-btn" onclick="fillLogin('student', 'student123456')">
+            <span class="sb-role-pill sb-pill-student m-0">Student</span>
+            <span>និស្សិត</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

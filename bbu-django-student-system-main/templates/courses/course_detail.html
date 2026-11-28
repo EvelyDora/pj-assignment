@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.code }} — BBU{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'courses:course_list' %}">Courses</a></li>
+    <li class="breadcrumb-item active">{{ course.code }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <!-- Left -->
+  <div class="col-lg-8">
+    <div class="card border-0 mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-800 text-primary fs-5">{{ course.code }}</span>
+        {% if course.status == 'ACTIVE' %}<span class="badge bg-success">Active</span>
+        {% elif course.status == 'INACTIVE' %}<span class="badge bg-warning text-dark">Inactive</span>
+        {% else %}<span class="badge bg-secondary">Archived</span>{% endif %}
+      </div>
+      <div class="card-body">
+        <h4 class="fw-800 mb-1">{{ course.title }}</h4>
+        <p class="text-muted mb-3" style="font-size:.875rem;">{{ course.description }}</p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="section-title"><i class="fas fa-info-circle"></i> Course Details</div>
+            <div class="info-row">
+              <span class="info-label">Instructor</span>
+              <span class="info-value">{{ course.instructor.get_full_name|default:"TBA" }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Credits</span>
+              <span class="info-value"><span class="badge bg-secondary">{{ course.credits }} credits</span></span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Level</span>
+              <span class="info-value">{{ course.get_level_display }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Capacity</span>
+              <span class="info-value">{{ course.capacity }} students</span>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="section-title"><i class="fas fa-calendar"></i> Schedule</div>
+            <div class="info-row">
+              <span class="info-label">Start Date</span>
+              <span class="info-value">{{ course.start_date|date:"M d, Y" }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">End Date</span>
+              <span class="info-value">{{ course.end_date|date:"M d, Y" }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Enrolled</span>
+              <span class="info-value">{{ course.enrollments.count }} / {{ course.capacity }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enrolled Students -->
+    {% if user.is_staff %}
+    <div class="card border-0">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="fas fa-users me-2 text-primary"></i>Enrolled Students</span>
+        <span class="badge" style="background:#1e40af;">{{ course.enrollments.count }}</span>
+      </div>
+      <div class="card-body p-0">
+        {% if course.enrollments.all %}
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Name</th>
+                  <th>Score</th>
+                  <th>Grade</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for enrollment in course.enrollments.all %}
+                <tr>
+                  <td>
+                    <a href="{% url 'students:student_detail' enrollment.student.pk %}" class="fw-700 text-decoration-none" style="color:#1e40af;">
+                      {{ enrollment.student.student_id }}
+                    </a>
+                  </td>
+                  <td>
+                    <span style="font-family:'Noto Serif Khmer',serif;">{{ enrollment.student.get_primary_name }}</span>
+                    {% if enrollment.student.khmer_name and enrollment.student.user.get_full_name %}
+                      <small class="text-muted">({{ enrollment.student.user.get_full_name }})</small>
+                    {% endif %}
+                  </td>
+                  <td>{{ enrollment.score|default:"—" }}</td>
+                  <td>
+                    {% if enrollment.grade %}
+                      <span class="grade-badge grade-{{ enrollment.grade }}">{{ enrollment.grade }}</span>
+                    {% else %}—{% endif %}
+                  </td>
+                  <td>
+                    {% if enrollment.status == 'ENROLLED' %}<span class="badge" style="background:#1e40af;">Enrolled</span>
+                    {% elif enrollment.status == 'COMPLETED' %}<span class="badge bg-success">Completed</span>
+                    {% elif enrollment.status == 'DROPPED' %}<span class="badge bg-danger">Dropped</span>
+                    {% else %}<span class="badge bg-warning text-dark">Suspended</span>{% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state py-4">
+            <div class="empty-icon" style="font-size:2.5rem;">👨‍🎓</div>
+            <p class="mb-0">No students enrolled yet.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right: Actions -->
+  <div class="col-lg-4">
+    <div class="card border-0">
+      <div class="card-header"><i class="fas fa-cogs me-2 text-primary"></i>Actions</div>
+      <div class="card-body d-grid gap-2">
+        {% if user.is_staff %}
+          <a href="{% url 'courses:course_update' course.pk %}" class="btn btn-primary">
+            <i class="fas fa-edit me-1"></i> Edit Course
+          </a>
+          <a href="{% url 'enrollments:enrollment_create' %}" class="btn btn-success">
+            <i class="fas fa-user-plus me-1"></i> Enroll Student
+          </a>
+          <a href="{% url 'courses:course_delete' course.pk %}" class="btn btn-danger"
+             data-confirm="Delete course {{ course.code }}?">
+            <i class="fas fa-trash me-1"></i> Delete Course
+          </a>
+        {% endif %}
+        <a href="{% url 'courses:course_list' %}" class="btn btn-secondary">
+          <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

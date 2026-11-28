@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% block title %}{% if student %}Edit Student{% else %}Register Student{% endif %} — BBU{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+    <li class="breadcrumb-item active">{% if student %}Edit: {{ student.student_id }}{% else %}Register{% endif %}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <!-- Form -->
+  <div class="col-lg-8">
+    <div class="page-header">
+      <div>
+        <h2>
+          {% if student %}<i class="fas fa-user-edit"></i> Edit Student
+          {% else %}<i class="fas fa-user-plus"></i> Register New Student{% endif %}
+        </h2>
+        <p class="page-subtitle">
+          {% if student %}Update student information{% else %}Create a new student account{% endif %}
+        </p>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors or user_form.non_field_errors %}
+        <div class="alert alert-danger">
+          <i class="fas fa-exclamation-circle me-2"></i>
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+          {% for error in user_form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Account Info Section -->
+      {% if user_form %}
+      <div class="card border-0 mb-3">
+        <div class="card-header">
+          <i class="fas fa-user-circle me-2 text-primary"></i>Account Information
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            {% for field in user_form %}
+            <div class="col-md-{% if field.name == 'email' %}12{% else %}6{% endif %}">
+              <label for="{{ field.id_for_label }}" class="form-label">
+                {{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}
+              </label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="invalid-feedback d-block">{{ field.errors.0 }}</div>
+              {% endif %}
+              {% if field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Personal Info Section -->
+      <div class="card border-0 mb-3">
+        <div class="card-header">
+          <i class="fas fa-id-card me-2 text-primary"></i>Personal Information
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            {% for field in form %}
+              {% if field.name != 'profile_picture' %}
+              <div class="col-md-{% if field.name == 'address' %}12{% else %}6{% endif %}">
+                <label for="{{ field.id_for_label }}" class="form-label">
+                  {{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="invalid-feedback d-block">{{ field.errors.0 }}</div>
+                {% endif %}
+                {% if field.help_text %}
+                  <div class="form-text">{{ field.help_text }}</div>
+                {% endif %}
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Picture -->
+      <div class="card border-0 mb-3">
+        <div class="card-header">
+          <i class="fas fa-camera me-2 text-primary"></i>Profile Picture
+        </div>
+        <div class="card-body">
+          {% for field in form %}
+            {% if field.name == 'profile_picture' %}
+              <div class="d-flex align-items-center gap-3 flex-wrap">
+                {% if student.profile_picture %}
+                  <img src="{{ student.profile_picture.url }}" alt="Current"
+                       class="avatar" style="width:60px;height:60px;">
+                {% else %}
+                  <div class="avatar avatar-primary" style="width:60px;height:60px;font-size:1.5rem;">📷</div>
+                {% endif %}
+                <div class="flex-grow-1">
+                  {{ field }}
+                  {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors.0 }}</div>{% endif %}
+                  <div class="form-text">Optional. JPG, PNG up to 5MB.</div>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-lg px-5">
+          <i class="fas fa-save me-1"></i>
+          {% if student %}Save Changes{% else %}Register Student{% endif %}
+        </button>
+        {% if student %}
+          <a href="{% url 'students:student_detail' student.pk %}" class="btn btn-secondary btn-lg px-4">
+            <i class="fas fa-times me-1"></i>Cancel
+          </a>
+        {% else %}
+          <a href="{% url 'students:student_list' %}" class="btn btn-secondary btn-lg px-4">
+            <i class="fas fa-times me-1"></i>Cancel
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    {% if student %}
+    <div class="card border-0 mb-3 text-center">
+      <div class="card-body p-4">
+        {% if student.profile_picture %}
+          <img src="{{ student.profile_picture.url }}" alt="{{ student.get_primary_name }}"
+               class="avatar img-thumbnail mb-3" style="width:100px;height:100px;">
+        {% else %}
+          <div class="avatar avatar-primary mx-auto mb-3" style="width:100px;height:100px;font-size:2.5rem;">
+            {% if student.khmer_name %}{{ student.khmer_name|slice:":1" }}
+            {% elif student.user.first_name %}{{ student.user.first_name|slice:":1"|upper }}
+            {% else %}?{% endif %}
+          </div>
+        {% endif %}
+        <h6 class="fw-700" style="font-family:'Noto Serif Khmer',serif;">
+          {{ student.khmer_name|default:student.user.get_full_name }}
+        </h6>
+        <p class="text-muted mb-1" style="font-size:.8rem;">{{ student.student_id }}</p>
+        <div class="d-flex justify-content-center gap-2">
+          {% if student.is_active %}
+            <span class="badge bg-success">Active</span>
+          {% else %}
+            <span class="badge bg-danger">Inactive</span>
+          {% endif %}
+          <span class="badge" style="background:#1e40af;">GPA: {{ student.gpa }}</span>
+        </div>
+        <hr>
+        <div class="text-muted" style="font-size:.8rem;">
+          <i class="fas fa-calendar me-1"></i>Joined {{ student.enrollment_date|date:"M d, Y" }}<br>
+          <i class="fas fa-book me-1 mt-1"></i>{{ student.enrollments.count }} course(s) enrolled
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card border-0 bg-light">
+      <div class="card-body">
+        <h6 class="fw-700 mb-2"><i class="fas fa-lightbulb text-warning me-1"></i>Tips</h6>
+        <ul class="text-muted mb-0 ps-3" style="font-size:.8rem;">
+          <li>Fields marked <span class="text-danger">*</span> are required.</li>
+          <li>Student ID must be unique across the university.</li>
+          <li>Khmer Name supports Unicode Khmer characters.</li>
+          <li>Email is used for login notifications.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

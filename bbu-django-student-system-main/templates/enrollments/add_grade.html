@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Add Grade — BBU{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'enrollments:enrollment_list' %}">Enrollments</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'enrollments:enrollment_detail' enrollment.pk %}">#{{ enrollment.pk }}</a></li>
+    <li class="breadcrumb-item active">Add Grade</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="page-header">
+      <div>
+        <h2><i class="fas fa-star"></i> Add / Update Grade</h2>
+        <p class="page-subtitle">{{ enrollment.student.get_primary_name }} — {{ enrollment.course.code }}</p>
+      </div>
+    </div>
+
+    <div class="card border-0">
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}
+            </label>
+            {{ field }}
+            {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors.0 }}</div>{% endif %}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          </div>
+          {% endfor %}
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-success btn-lg px-5">
+              <i class="fas fa-save me-1"></i> Save Grade
+            </button>
+            <a href="{% url 'enrollments:enrollment_detail' enrollment.pk %}" class="btn btn-secondary btn-lg px-4">
+              <i class="fas fa-times me-1"></i> Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info sidebar -->
+  <div class="col-lg-5">
+    <div class="card border-0">
+      <div class="card-header"><i class="fas fa-info-circle me-2 text-primary"></i>Enrollment Info</div>
+      <div class="card-body">
+        <div class="info-row">
+          <span class="info-label">Student</span>
+          <span class="info-value" style="font-family:'Noto Serif Khmer',serif;">{{ enrollment.student.get_primary_name }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Student ID</span>
+          <span class="info-value"><code>{{ enrollment.student.student_id }}</code></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Course</span>
+          <span class="info-value fw-700" style="color:#1e40af;">{{ enrollment.course.code }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Current Score</span>
+          <span class="info-value">{{ enrollment.score|default:"Not set" }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Current Grade</span>
+          <span class="info-value">
+            {% if enrollment.grade %}<span class="grade-badge grade-{{ enrollment.grade }}">{{ enrollment.grade }}</span>{% else %}—{% endif %}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Status</span>
+          <span class="info-value">{{ enrollment.get_status_display }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card border-0 mt-3 bg-light">
+      <div class="card-body">
+        <h6 class="fw-700"><i class="fas fa-graduation-cap text-primary me-1"></i>Grading Scale</h6>
+        <table class="table table-sm mb-0" style="font-size:.8rem;">
+          <tr><th>Score</th><th>Grade</th></tr>
+          <tr><td>90 – 100</td><td><span class="grade-badge grade-A" style="width:28px;height:28px;font-size:.8rem;">A</span></td></tr>
+          <tr><td>80 – 89</td><td><span class="grade-badge grade-B" style="width:28px;height:28px;font-size:.8rem;">B</span></td></tr>
+          <tr><td>70 – 79</td><td><span class="grade-badge grade-C" style="width:28px;height:28px;font-size:.8rem;">C</span></td></tr>
+          <tr><td>60 – 69</td><td><span class="grade-badge grade-D" style="width:28px;height:28px;font-size:.8rem;">D</span></td></tr>
+          <tr><td>0 – 59</td><td><span class="grade-badge grade-F" style="width:28px;height:28px;font-size:.8rem;">F</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

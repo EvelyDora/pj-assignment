@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}ទំព័រដើម — BBU Student System{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="mb-4">
+  <h1 class="fw-800 mb-1" style="font-size:1.65rem; color:#0f172a;" data-kh="ទំព័រដើម" data-en="Dashboard">ទំព័រដើម</h1>
+  <p class="text-muted mb-0" style="font-size:.85rem;">
+    Build Bright University &middot; គ្រប់គ្រងទិន្នន័យនិស្សិត វគ្គសិក្សា និងការចុះឈ្មោះ
+  </p>
+</div>
+
+<!-- ══ 4-COLUMN UNIFIED STATS STRIP ══ -->
+<div class="sb-stats-strip mb-4">
+  <div class="row g-0">
+    <!-- Col 1: Total Students -->
+    <div class="col-6 col-lg-3 sb-stat-cell">
+      <div class="sb-stat-label">
+        <i class="fas fa-users text-primary me-1"></i>
+        <span data-kh="សិស្សសរុប" data-en="Total Students">សិស្សសរុប</span>
+      </div>
+      <div class="sb-stat-value" data-count="{{ total_students }}">{{ total_students }}</div>
+      <div class="sb-stat-meta">សកម្ម {{ active_students }} នាក់ ({{ active_percent }}%)</div>
+    </div>
+
+    <!-- Col 2: Total Courses -->
+    <div class="col-6 col-lg-3 sb-stat-cell">
+      <div class="sb-stat-label">
+        <i class="fas fa-book-open text-success me-1"></i>
+        <span data-kh="វគ្គសរុប" data-en="Total Courses">វគ្គសរុប</span>
+      </div>
+      <div class="sb-stat-value" data-count="{{ total_courses }}">{{ total_courses }}</div>
+      <div class="sb-stat-meta">មធ្យម {{ avg_enroll_per_course }} ការចុះឈ្មោះ/វគ្គ</div>
+    </div>
+
+    <!-- Col 3: Total Enrollments -->
+    <div class="col-6 col-lg-3 sb-stat-cell">
+      <div class="sb-stat-label">
+        <i class="fas fa-clipboard-list text-warning me-1"></i>
+        <span data-kh="ការចុះឈ្មោះសរុប" data-en="Total Enrollments">ការចុះឈ្មោះសរុប</span>
+      </div>
+      <div class="sb-stat-value" data-count="{{ total_enrollments }}">{{ total_enrollments }}</div>
+      <div class="sb-stat-meta">មធ្យម {{ avg_courses_per_student }} វគ្គ/សិស្ស</div>
+    </div>
+
+    <!-- Col 4: Active Students -->
+    <div class="col-6 col-lg-3 sb-stat-cell">
+      <div class="sb-stat-label">
+        <i class="fas fa-user-check me-1" style="color:#7c3aed;"></i>
+        <span data-kh="សិស្សសកម្ម" data-en="Active Students">សិស្សសកម្ម</span>
+      </div>
+      <div class="sb-stat-value" data-count="{{ active_students }}">{{ active_students }}</div>
+      <div class="sb-purple-bar mt-2">
+        <div class="sb-purple-bar-fill" style="width: {{ active_percent }}%;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BOTTOM 2-COLUMN SECTION ══ -->
+<div class="row g-4">
+  <!-- Left: Role Login Table -->
+  <div class="col-lg-8">
+    <div class="sb-card h-100">
+      <h5 class="fw-700 mb-1" style="font-size:1.05rem;" data-kh="ចូលតាមតួនាទី" data-en="Role Access">ចូលតាមតួនាទី</h5>
+      <div class="text-muted mb-3" style="font-size:.78rem;">គណនីសាកល្បងសម្រាប់ថ្នាក់រៀន &middot; Demo accounts</div>
+
+      <div class="table-responsive shadow-none">
+        <table class="table sb-role-table mb-0">
+          <thead>
+            <tr>
+              <th>តួនាទី</th>
+              <th>សិទ្ធិប្រើប្រាស់</th>
+              <th class="text-end">សកម្មភាព</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Admin -->
+            <tr>
+              <td>
+                <div class="fw-700 text-dark" style="font-size:.88rem;">អ្នកគ្រប់គ្រងប្រព័ន្ធ</div>
+                <span class="sb-role-pill sb-pill-admin">Admin</span>
+              </td>
+              <td class="text-muted" style="font-size:.8rem;">
+                គ្រប់គ្រងប្រព័ន្ធទាំងមូល និង Django Admin Panel
+              </td>
+              <td class="text-end">
+                <a href="/admin/" class="btn sb-btn-dark px-4 py-1" style="font-size:.8rem;">ចូល</a>
+              </td>
+            </tr>
+
+            <!-- Teacher -->
+            <tr>
+              <td>
+                <div class="fw-700 text-dark" style="font-size:.88rem;">សាស្ត្រាចារ្យ</div>
+                <span class="sb-role-pill sb-pill-teacher">Teacher</span>
+              </td>
+              <td class="text-muted" style="font-size:.8rem;">
+                មើលបញ្ជីសិស្ស គ្រប់គ្រងវគ្គសិក្សា និងដាក់ពិន្ទុ
+              </td>
+              <td class="text-end">
+                <a href="{% url 'login' %}" class="btn sb-btn-teacher px-4 py-1" style="font-size:.8rem;">ចូល</a>
+              </td>
+            </tr>
+
+            <!-- Student -->
+            <tr>
+              <td>
+                <div class="fw-700 text-dark" style="font-size:.88rem;">និស្សិត</div>
+                <span class="sb-role-pill sb-pill-student">Student</span>
+              </td>
+              <td class="text-muted" style="font-size:.8rem;">
+                មើលប្រវត្តិរូប និងព្រឹត្តិបត្រពិន្ទុផ្ទាល់ខ្លួន
+              </td>
+              <td class="text-end">
+                <a href="{% url 'login' %}" class="btn sb-btn-student px-4 py-1" style="font-size:.8rem;">ចូល</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Quick Actions -->
+  <div class="col-lg-4">
+    <div class="sb-card h-100 d-flex flex-column">
+      <h5 class="fw-700 mb-3" style="font-size:1.05rem;" data-kh="សកម្មភាពរហ័ស" data-en="Quick Actions">សកម្មភាពរហ័ស</h5>
+
+      <div class="d-flex flex-column gap-2 mb-3">
+        <a href="{% url 'students:register' %}" class="sb-quick-btn sb-q-blue">
+          <i class="fas fa-plus"></i>
+          <span data-kh="បន្ថែមនិស្សិតថ្មី" data-en="Add New Student">បន្ថែមនិស្សិតថ្មី</span>
+        </a>
+
+        <a href="{% url 'courses:course_create' %}" class="sb-quick-btn sb-q-green">
+          <i class="fas fa-plus"></i>
+          <span data-kh="បង្កើតវគ្គសិក្សា" data-en="Create Course">បង្កើតវគ្គសិក្សា</span>
+        </a>
+
+        <a href="{% url 'enrollments:enrollment_list' %}" class="sb-quick-btn sb-q-amber">
+          <i class="fas fa-award"></i>
+          <span data-kh="ដាក់ពិន្ទុ (Grade)" data-en="Add Grades">ដាក់ពិន្ទុ (Grade)</span>
+        </a>
+      </div>
+
+      <p class="text-muted mt-auto mb-0" style="font-size:.73rem; line-height:1.5;">
+        សកម្មភាពទាំងនេះត្រូវការចូលគណនីជា Admin ឬ Teacher។
+      </p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

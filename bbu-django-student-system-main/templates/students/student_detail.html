@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.get_primary_name }} — BBU{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+    <li class="breadcrumb-item active">{{ student.student_id }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <!-- Left: Profile Card -->
+  <div class="col-lg-4">
+    <div class="card border-0 text-center mb-3">
+      <div class="card-body p-4">
+        <!-- Avatar -->
+        {% if student.profile_picture %}
+          <img src="{{ student.profile_picture.url }}" alt="{{ student.get_primary_name }}"
+               class="avatar avatar-xl img-thumbnail mb-3" style="width:110px;height:110px;">
+        {% else %}
+          <div class="avatar avatar-xl avatar-primary mx-auto mb-3" style="font-size:2.5rem;">
+            {% if student.khmer_name %}{{ student.khmer_name|slice:":1" }}
+            {% elif student.user.first_name %}{{ student.user.first_name|slice:":1"|upper }}
+            {% else %}?{% endif %}
+          </div>
+        {% endif %}
+
+        <!-- Name -->
+        <h4 class="fw-800 mb-1" style="color:#1e40af; font-family:'Noto Serif Khmer',serif;">
+          {{ student.khmer_name|default:student.user.get_full_name }}
+        </h4>
+        {% if student.khmer_name and student.user.get_full_name %}
+          <p class="text-muted mb-2" style="font-size:.875rem;">{{ student.user.get_full_name }}</p>
+        {% endif %}
+        <code class="text-muted" style="font-size:.8rem;">{{ student.student_id }}</code>
+
+        <!-- Status badges -->
+        <div class="d-flex justify-content-center gap-2 mt-3 mb-3">
+          {% if student.is_active %}
+            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Active</span>
+          {% else %}
+            <span class="badge bg-danger"><i class="fas fa-times me-1"></i>Inactive</span>
+          {% endif %}
+          {% if student.gender == 'M' %}
+            <span class="badge" style="background:#1e40af;">Male</span>
+          {% elif student.gender == 'F' %}
+            <span class="badge" style="background:#db2777;">Female</span>
+          {% else %}
+            <span class="badge bg-secondary">Other</span>
+          {% endif %}
+        </div>
+
+        <!-- GPA Ring -->
+        <div class="d-flex justify-content-center mb-3">
+          <div class="gpa-ring {% if student.gpa >= 3.5 %}gpa-high{% elif student.gpa >= 2.5 %}gpa-mid{% elif student.gpa >= 1.0 %}gpa-low{% else %}gpa-fail{% endif %}">
+            <div style="font-size:1.2rem;">{{ student.gpa }}</div>
+            <div style="font-size:.6rem; opacity:.7;">GPA</div>
+          </div>
+        </div>
+
+        <hr>
+        <div class="info-row">
+          <span class="info-label">Enrolled</span>
+          <span class="info-value">{{ student.enrollment_date|date:"M d, Y" }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Courses</span>
+          <span class="info-value">{{ student.enrollments.count }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Username</span>
+          <span class="info-value"><code>{{ student.user.username }}</code></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="card border-0">
+      <div class="card-body d-grid gap-2">
+        {% if user.is_staff %}
+          <a href="{% url 'students:student_update' student.pk %}" class="btn btn-primary">
+            <i class="fas fa-edit me-1"></i> Edit Student
+          </a>
+          <a href="{% url 'enrollments:student_transcript' student.student_id %}" class="btn btn-success">
+            <i class="fas fa-scroll me-1"></i> View Transcript
+          </a>
+          <a href="{% url 'students:student_delete' student.pk %}" class="btn btn-danger"
+             data-confirm="Delete {{ student.student_id }}?">
+            <i class="fas fa-trash me-1"></i> Delete
+          </a>
+        {% elif user.student.pk == student.pk %}
+          <a href="{% url 'students:student_update' student.pk %}" class="btn btn-primary">
+            <i class="fas fa-edit me-1"></i> Edit My Profile
+          </a>
+          <a href="{% url 'enrollments:student_transcript' student.student_id %}" class="btn btn-success">
+            <i class="fas fa-scroll me-1"></i> My Transcript
+          </a>
+        {% endif %}
+        <a href="{% url 'students:student_list' %}" class="btn btn-secondary">
+          <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Details -->
+  <div class="col-lg-8">
+    <!-- Personal Info -->
+    <div class="card border-0 mb-3">
+      <div class="card-header">
+        <i class="fas fa-id-card me-2 text-primary"></i>Personal Information
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="section-title"><i class="fas fa-user"></i> Basic Info</div>
+            <div class="info-row">
+              <span class="info-label">Khmer Name</span>
+              <span class="info-value" style="font-family:'Noto Serif Khmer',serif;">{{ student.khmer_name|default:"—" }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">English Name</span>
+              <span class="info-value">{{ student.user.get_full_name|default:"—" }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Date of Birth</span>
+              <span class="info-value">{{ student.date_of_birth|date:"M d, Y" }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Gender</span>
+              <span class="info-value">{{ student.get_gender_display }}</span>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="section-title"><i class="fas fa-envelope"></i> Contact</div>
+            <div class="info-row">
+              <span class="info-label">Email</span>
+              <span class="info-value" style="font-size:.8rem;">{{ student.user.email|default:"—" }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Phone</span>
+              <span class="info-value">{{ student.phone_number|default:"—" }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">City</span>
+              <span class="info-value">{{ student.city }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Country</span>
+              <span class="info-value">{{ student.country }}</span>
+            </div>
+          </div>
+        </div>
+        {% if student.address %}
+          <hr>
+          <div class="text-muted" style="font-size:.8rem;"><i class="fas fa-map-marker-alt me-1"></i><strong>Address:</strong> {{ student.address }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Enrollments -->
+    <div class="card border-0">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-clipboard-list me-2 text-primary"></i>Course Enrollments</span>
+        <span class="badge" style="background:#1e40af;">{{ student.enrollments.count }}</span>
+      </div>
+      <div class="card-body p-0">
+        {% if student.enrollments.all %}
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Score</th>
+                  <th>Grade</th>
+                  <th>Attendance</th>
+                  <th>Status</th>
+                  <th class="text-end pe-3">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for enrollment in student.enrollments.all %}
+                <tr>
+                  <td>
+                    <a href="{% url 'courses:course_detail' enrollment.course.pk %}" class="fw-700 text-decoration-none" style="color:#1e40af;">{{ enrollment.course.code }}</a>
+                    <div class="text-muted" style="font-size:.75rem;">{{ enrollment.course.title }}</div>
+                  </td>
+                  <td>
+                    {% if enrollment.score %}
+                      <span class="fw-700">{{ enrollment.score }}</span>
+                    {% else %}—{% endif %}
+                  </td>
+                  <td>
+                    {% if enrollment.grade %}
+                      <span class="grade-badge grade-{{ enrollment.grade }}">{{ enrollment.grade }}</span>
+                    {% else %}<span class="grade-badge grade-NA">—</span>{% endif %}
+                  </td>
+                  <td>
+                    {% if enrollment.attendance_percentage %}
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="score-bar-wrap flex-grow-1">
+                          <div class="score-bar bar-{% if enrollment.attendance_percentage >= 80 %}A{% elif enrollment.attendance_percentage >= 60 %}C{% else %}F{% endif %}"
+                               data-width="{{ enrollment.attendance_percentage }}" style="width:{{ enrollment.attendance_percentage }}%;"></div>
+                        </div>
+                        <small>{{ enrollment.attendance_percentage }}%</small>
+                      </div>
+                    {% else %}—{% endif %}
+                  </td>
+                  <td>
+                    {% if enrollment.status == 'ENROLLED' %}<span class="badge" style="background:#1e40af;">Enrolled</span>
+                    {% elif enrollment.status == 'COMPLETED' %}<span class="badge bg-success">Completed</span>
+                    {% elif enrollment.status == 'DROPPED' %}<span class="badge bg-danger">Dropped</span>
+                    {% else %}<span class="badge bg-warning text-dark">Suspended</span>{% endif %}
+                  </td>
+                  <td class="text-end pe-3">
+                    <a href="{% url 'enrollments:enrollment_detail' enrollment.pk %}" class="btn btn-info btn-sm">
+                      <i class="fas fa-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state py-4">
+            <div class="empty-icon" style="font-size:2.5rem;">📋</div>
+            <p class="mb-0">Not enrolled in any courses yet.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

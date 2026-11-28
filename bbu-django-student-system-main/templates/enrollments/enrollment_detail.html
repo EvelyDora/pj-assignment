@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Enrollment Detail — BBU{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="fas fa-home"></i></a></li>
+    <li class="breadcrumb-item"><a href="{% url 'enrollments:enrollment_list' %}">Enrollments</a></li>
+    <li class="breadcrumb-item active">#{{ enrollment.pk }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-clipboard-check me-2 text-primary"></i>Enrollment #{{ enrollment.pk }}</span>
+        {% if enrollment.status == 'ENROLLED' %}<span class="badge" style="background:#1e40af;">Enrolled</span>
+        {% elif enrollment.status == 'COMPLETED' %}<span class="badge bg-success">Completed</span>
+        {% elif enrollment.status == 'DROPPED' %}<span class="badge bg-danger">Dropped</span>
+        {% else %}<span class="badge bg-warning text-dark">Suspended</span>{% endif %}
+      </div>
+      <div class="card-body">
+        <div class="row g-4">
+          <!-- Student Info -->
+          <div class="col-md-6">
+            <div class="section-title"><i class="fas fa-user-graduate"></i> Student</div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="avatar avatar-primary" style="width:50px;height:50px;font-size:1.2rem;">
+                {% if enrollment.student.khmer_name %}{{ enrollment.student.khmer_name|slice:":1" }}
+                {% else %}{{ enrollment.student.user.first_name|slice:":1"|upper }}{% endif %}
+              </div>
+              <div>
+                <div class="fw-700" style="font-family:'Noto Serif Khmer',serif;">{{ enrollment.student.get_primary_name }}</div>
+                <code class="text-muted" style="font-size:.8rem;">{{ enrollment.student.student_id }}</code>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-label">English Name</span>
+              <span class="info-value">{{ enrollment.student.user.get_full_name }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Email</span>
+              <span class="info-value" style="font-size:.8rem;">{{ enrollment.student.user.email }}</span>
+            </div>
+          </div>
+
+          <!-- Course Info -->
+          <div class="col-md-6">
+            <div class="section-title"><i class="fas fa-book-open"></i> Course</div>
+            <div class="fw-800 mb-1" style="color:#1e40af; font-size:1.1rem;">{{ enrollment.course.code }}</div>
+            <div class="fw-600 mb-2">{{ enrollment.course.title }}</div>
+            <div class="info-row">
+              <span class="info-label">Instructor</span>
+              <span class="info-value">{{ enrollment.course.instructor.get_full_name|default:"TBA" }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Credits</span>
+              <span class="info-value">{{ enrollment.course.credits }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Level</span>
+              <span class="info-value">{{ enrollment.course.get_level_display }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grade Info -->
+    <div class="card border-0">
+      <div class="card-header"><i class="fas fa-star me-2 text-warning"></i>Grade & Performance</div>
+      <div class="card-body">
+        <div class="row g-3 text-center mb-4">
+          <div class="col-4">
+            <div style="font-size:.75rem; color:#6b7280; margin-bottom:.4rem; text-transform:uppercase; letter-spacing:.5px;">Score</div>
+            <div class="fw-800" style="font-size:2rem; color:#1e40af;">{{ enrollment.score|default:"—" }}</div>
+            {% if enrollment.score %}<div class="text-muted" style="font-size:.75rem;">/ 100</div>{% endif %}
+          </div>
+          <div class="col-4">
+            <div style="font-size:.75rem; color:#6b7280; margin-bottom:.4rem; text-transform:uppercase; letter-spacing:.5px;">Grade</div>
+            {% if enrollment.grade %}
+              <div class="grade-badge grade-{{ enrollment.grade }} mx-auto" style="width:52px;height:52px;font-size:1.4rem;">{{ enrollment.grade }}</div>
+            {% else %}
+              <div class="grade-badge grade-NA mx-auto" style="width:52px;height:52px;font-size:1.4rem;">—</div>
+            {% endif %}
+          </div>
+          <div class="col-4">
+            <div style="font-size:.75rem; color:#6b7280; margin-bottom:.4rem; text-transform:uppercase; letter-spacing:.5px;">Attendance</div>
+            <div class="fw-800" style="font-size:2rem; color:#10b981;">{{ enrollment.attendance_percentage|default:"—" }}{% if enrollment.attendance_percentage %}%{% endif %}</div>
+          </div>
+        </div>
+
+        {% if enrollment.score %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1" style="font-size:.8rem;">
+            <span class="text-muted">Score Progress</span>
+            <span class="fw-700">{{ enrollment.score }}%</span>
+          </div>
+          <div class="score-bar-wrap">
+            <div class="score-bar bar-{{ enrollment.grade|default:'F' }}"
+                 data-width="{{ enrollment.score }}" style="width:{{ enrollment.score }}%;"></div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if enrollment.notes %}
+          <hr>
+          <div class="text-muted" style="font-size:.875rem;">
+            <i class="fas fa-sticky-note me-1"></i><strong>Notes:</strong> {{ enrollment.notes }}
+          </div>
+        {% endif %}
+
+        <div class="info-row mt-3">
+          <span class="info-label">Enrolled On</span>
+          <span class="info-value">{{ enrollment.enrollment_date|date:"M d, Y" }}</span>
+        </div>
+        {% if enrollment.completed_date %}
+        <div class="info-row">
+          <span class="info-label">Completed On</span>
+          <span class="info-value">{{ enrollment.completed_date|date:"M d, Y" }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="col-lg-4">
+    <div class="card border-0">
+      <div class="card-header"><i class="fas fa-cogs me-2 text-primary"></i>Actions</div>
+      <div class="card-body d-grid gap-2">
+        {% if user.is_staff %}
+          <a href="{% url 'enrollments:add_grade' enrollment.pk %}" class="btn btn-success">
+            <i class="fas fa-star me-1"></i> Add / Update Grade
+          </a>
+          <a href="{% url 'enrollments:enrollment_update' enrollment.pk %}" class="btn btn-primary">
+            <i class="fas fa-edit me-1"></i> Edit Enrollment
+          </a>
+          <a href="{% url 'enrollments:student_transcript' enrollment.student.student_id %}" class="btn btn-info">
+            <i class="fas fa-scroll me-1"></i> View Transcript
+          </a>
+          <a href="{% url 'enrollments:enrollment_delete' enrollment.pk %}" class="btn btn-danger"
+             data-confirm="Delete this enrollment?">
+            <i class="fas fa-trash me-1"></i> Delete
+          </a>
+        {% elif user.student.pk == enrollment.student.pk %}
+          <a href="{% url 'enrollments:student_transcript' enrollment.student.student_id %}" class="btn btn-info">
+            <i class="fas fa-scroll me-1"></i> My Transcript
+          </a>
+        {% endif %}
+        <a href="{% url 'enrollments:enrollment_list' %}" class="btn btn-secondary">
+          <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
