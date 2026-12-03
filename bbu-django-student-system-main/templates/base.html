@@ -98,9 +98,12 @@
               <i class="fas fa-scroll me-1"></i>Transcript
             </a>
           {% endif %}
-          <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-light w-100" style="font-size:.78rem;">
-            <i class="fas fa-sign-out-alt me-1"></i>ចាកចេញ (Logout)
-          </a>
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-sm btn-outline-light w-100" style="font-size:.78rem;">
+    <i class="fas fa-sign-out-alt me-1"></i>ចាកចេញ (Logout)
+  </button>
+</form>
         {% else %}
           <div class="fw-700 text-white mb-1" style="font-size:.82rem;" data-kh="មិនទាន់ចូលគណនី" data-en="Not signed in">មិនទាន់ចូលគណនី</div>
           <p class="mb-3" style="font-size:.72rem; color:rgba(255,255,255,.6); line-height:1.45;"
